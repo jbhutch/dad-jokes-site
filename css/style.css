@@ -1,0 +1,783 @@
+/* Dad Jokes — retro joke-book look: cream paper, heavy ink outlines, hard
+   offset shadows (no blur anywhere), and cards pinned on at a slight angle. */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #fff6e5;
+  --paper-2: #fdeed4;
+  --ink: #23201b;
+  --muted: #7a7166;
+  --mustard: #f2b705;
+  --tomato: #e0533d;
+  --teal: #2a9d8f;
+  --on-accent: #23201b;
+
+  --error-bg: #fbdcd6;
+  --error-fg: #7e2314;
+
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 4px 4px 0 var(--ink);
+  --border: 2.5px solid var(--ink);
+
+  /* Per-category accents. Set on any [data-category] element and read as
+     var(--cat) by its tag strip, borders and hover states. */
+  --cat: var(--mustard);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1a1714;
+    --paper-2: #241f1a;
+    --ink: #f5ebd8;
+    --muted: #a89c8b;
+    --mustard: #e8b53d;
+    --tomato: #ef7b64;
+    --teal: #4cbfaf;
+    --on-accent: #1a1714;
+
+    --error-bg: #4a1f16;
+    --error-fg: #f5b3a5;
+  }
+}
+
+[data-category="puns"] { --cat: var(--mustard); }
+[data-category="food"] { --cat: var(--tomato); }
+[data-category="animals"] { --cat: var(--teal); }
+[data-category="work"] { --cat: #4a7fd4; }
+[data-category="kids_family"] { --cat: #d4649b; }
+[data-category="classics"] { --cat: #9b7ac9; }
+
+* {
+  box-sizing: border-box;
+}
+
+/* Any author `display` beats the UA stylesheet's [hidden] rule, so elements
+   toggled via the hidden attribute (views, the browse list, the modal) need
+   this to actually disappear. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  /* Column layout so the footer sits at the bottom of the viewport on short
+     views (a single joke, an empty category) instead of floating mid-page. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  /* Faint ruled-notebook lines under the paper colour, so the background reads
+     as a page rather than a flat fill. */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    color-mix(in srgb, var(--ink) 7%, transparent) 31px 32px
+  );
+}
+
+/* Headings and joke text get the rounded system face where there is one --
+   friendlier than the UI sans, and no webfont request to make. */
+.wordmark,
+.site-nav button,
+.primary-btn,
+h1, h2, h3,
+.joke-setup,
+.joke-punchline,
+.joke-card-text {
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand,
+    -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+
+.wordmark {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.wordmark-dad {
+  background: var(--mustard);
+  color: var(--on-accent);
+  border: var(--border);
+  border-radius: 8px;
+  padding: 0.1em 0.3em;
+  display: inline-block;
+  transform: rotate(-3deg);
+  box-shadow: var(--shadow-sm);
+}
+
+.wordmark-jokes {
+  margin-left: 0.45rem;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-nav button {
+  background: var(--paper);
+  border: var(--border);
+  color: var(--ink);
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.site-nav button:hover {
+  background: var(--paper-2);
+}
+
+.site-nav button.active {
+  background: var(--mustard);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+/* ---------- buttons ---------- */
+
+/* Physical-key press: the button slides into its own shadow on :active. */
+.primary-btn {
+  background: var(--tomato);
+  color: #fff6e5;
+  border: var(--border);
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.primary-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.primary-btn:active {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* ---------- category chips (random view filter) ---------- */
+
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 2rem;
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-chip:hover {
+  background: color-mix(in srgb, var(--cat) 25%, var(--paper));
+}
+
+.cat-chip[aria-pressed="true"] {
+  background: var(--cat);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.cat-chip-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.65;
+}
+
+/* ---------- the joke itself ---------- */
+
+.random-stack {
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.random-btn {
+  display: block;
+  margin: 0 auto;
+}
+
+.random-btn-top {
+  margin-bottom: 2rem;
+}
+
+.random-btn-bottom {
+  margin-top: 2.25rem;
+}
+
+.joke-detail {
+  position: relative;
+  background: var(--paper-2);
+  border: var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 2rem 1.75rem 1.5rem;
+  text-align: left;
+  /* Pinned on slightly crooked, like a card taped to a fridge. */
+  transform: rotate(-1deg);
+}
+
+/* Colour bar along the top, keyed to the category. */
+.joke-detail::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  background: var(--cat);
+  border-bottom: var(--border);
+  border-radius: 11px 11px 0 0;
+}
+
+.cat-tag {
+  display: inline-block;
+  background: var(--cat);
+  color: var(--on-accent);
+  border: var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.joke-setup {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0.9rem 0 1.25rem;
+}
+
+/* The whole point of the site: the punchline is a separate beat, so the
+   button is big and unmissable and the answer isn't skimmable behind it. */
+.reveal-btn {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: var(--muted);
+  border: 2.5px dashed var(--ink);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.reveal-btn:hover {
+  background: var(--mustard);
+  color: var(--on-accent);
+  border-style: solid;
+}
+
+.joke-punchline {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--tomato);
+  outline: none;
+  animation: punch 0.28s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes punch {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.copy-joke-btn {
+  margin-top: 1.5rem;
+  background: transparent;
+  color: var(--muted);
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-joke-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* ---------- grids ---------- */
+
+.joke-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.joke-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  background: var(--paper-2);
+  border: var(--border);
+  border-left: 8px solid var(--cat);
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-0.8deg);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* Alternating tilt so a grid of cards looks scattered rather than uniformly
+   skewed. Hover straightens the card and lifts it. */
+.joke-card:nth-child(even) {
+  transform: rotate(0.8deg);
+}
+
+.joke-card:hover,
+.joke-card:focus-visible {
+  transform: rotate(0deg) translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.joke-card-text {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Inside a single category the tag is on every card saying the same thing the
+   heading already says -- the coloured left edge carries it instead. */
+#browse-results .cat-tag {
+  display: none;
+}
+
+/* Browse level one: pick a category. */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.cat-card {
+  display: block;
+  padding: 1.75rem 1.25rem;
+  background: var(--cat);
+  color: var(--on-accent);
+  border: var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cat-card:hover,
+.cat-card:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.cat-card h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.cat-count {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.browse-back {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.browse-back:hover,
+.browse-back:focus-visible {
+  color: var(--tomato);
+}
+
+#browse-category-title {
+  margin: 0.75rem 0 0;
+  font-size: 1.9rem;
+}
+
+#all-load-more {
+  display: block;
+  margin: 2.5rem auto 0;
+}
+
+/* ---------- modal ---------- */
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(35, 32, 27, 0.65);
+}
+
+.modal-content {
+  position: relative;
+  /* A column rather than a float for the close button: the detail card is a
+     block box and would slide underneath a float, painting its coloured top
+     bar straight over the button. */
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 10px 10px 0 rgba(35, 32, 27, 0.5);
+  width: 100%;
+  max-width: 540px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 0.75rem 1.25rem 1.5rem;
+}
+
+/* Straightened inside the modal -- a tilted card inside a straight frame just
+   looks like a rendering bug. */
+.modal-content .joke-detail {
+  transform: none;
+}
+
+.modal-close {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.25rem 0 0.75rem;
+}
+
+.modal-loading {
+  min-height: 8rem;
+}
+
+/* ---------- status ---------- */
+
+.error-banner {
+  background: var(--error-bg);
+  color: var(--error-fg);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.loading::after {
+  content: "Thinking of a good one…";
+  display: block;
+  color: var(--muted);
+  font-style: italic;
+  padding: 2rem 0;
+  text-align: center;
+}
+
+/* ---------- widgets page ---------- */
+
+.prose {
+  max-width: 680px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.prose h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.prose h3 {
+  margin: 2.5rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.prose .lede {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.prose ol,
+.prose ul {
+  padding-left: 1.3rem;
+}
+
+.prose li {
+  margin-bottom: 0.4rem;
+}
+
+.prose a {
+  color: var(--tomato);
+  font-weight: 700;
+}
+
+.prose code {
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.88em;
+}
+
+.slug-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.callout {
+  border: var(--border);
+  border-left: 10px solid var(--mustard);
+  background: var(--paper-2);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  padding: 1rem 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.callout > :first-child {
+  margin-top: 0;
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+/* Copying the script is the main thing this page asks anyone to do, and most
+   people will be doing it on the phone the widget is for -- so it's a full
+   primary button rather than a link tucked into a code header. */
+.copy-bar {
+  margin: 1.5rem 0;
+}
+
+.copy-btn {
+  width: 100%;
+}
+
+.copy-status {
+  margin: 0.7rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  min-height: 1.3em;
+}
+
+.copy-status-warn {
+  color: var(--error-fg);
+}
+
+/* Collapsed by default: a screenful of code between step 1 and step 2 buries
+   the instructions, and nobody needs to read it to use it. */
+.code-block {
+  border: var(--border);
+  border-radius: 12px;
+  margin: 1.5rem 0;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.code-block summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.75rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.code-block-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.code-block-hint {
+  margin: 0;
+  padding: 0 0.9rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem;
+  overflow: auto;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  max-height: 22rem;
+  border-top: var(--border);
+  border-bottom: var(--border);
+  background: var(--paper);
+}
+
+.code-block pre.loading {
+  padding: 0;
+}
+
+.code-block pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  /* One tap selects the entire script, so the manual route on iOS is a tap and
+     a Copy rather than dragging a selection over the whole file. */
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.faq dt {
+  font-weight: 800;
+  margin-top: 1.1rem;
+}
+
+.faq dd {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  border-top: 3px solid var(--ink);
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.site-footer a {
+  color: var(--tomato);
+  font-weight: 700;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 560px) {
+  .site-header {
+    padding: 0.9rem 1rem;
+  }
+
+  main {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .wordmark {
+    font-size: 1.35rem;
+  }
+
+  .site-nav button {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .joke-setup {
+    font-size: 1.35rem;
+  }
+
+  .joke-punchline {
+    font-size: 1.25rem;
+  }
+
+  .joke-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The tilts and the punchline pop are decoration, not information -- drop them
+   rather than shaking the page for anyone who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .joke-detail,
+  .joke-card,
+  .joke-card:nth-child(even),
+  .wordmark-dad {
+    transform: none;
+  }
+}
