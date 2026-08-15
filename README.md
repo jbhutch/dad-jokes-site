@@ -59,16 +59,36 @@ which have nothing to build up to; those render whole with no reveal step.
   the punchline either way. Category chips filter and refetch immediately;
   only the newest response is allowed to render, so a burst of chip clicks
   can't leave a joke from the wrong filter on screen.
-- **Browse** — two levels: the six categories, then that category's jokes.
+- **Browse** — two levels: the categories, then that category's jokes.
   The category lives in the hash (`#browse/animals`), so links are
   shareable and the back button works.
 - **All Jokes** — every joke, loaded in batches of 30.
 - **Widget** — instructions for running a joke as an iOS Home Screen widget
   via [Scriptable](https://scriptable.app). Static content, no API calls.
 
-`/jokes` returns only `id`, `category` and the assembled `joke` string, so
+`/jokes` returns only `id`, `categories` and the assembled `joke` string, so
 grid cards show the whole joke, and clicking one fetches `/joke?id=` to get
 the setup and punchline the reveal needs.
+
+## Categories
+
+A joke can be in more than one category. The API returns `categories` as an
+ordered array whose **first entry is the joke's main category**; the rest
+are secondary.
+
+The site treats that main category as the joke's identity: it sets
+`data-category`, which drives the accent colour, the card's left border and
+the top bar of the detail card. Secondary categories only add tags.
+
+- **Grid cards** show the main category's tag only — a 240px card with
+  three tags on it gets busy, and the full list is one click away.
+- **Detail view** (random and the modal) shows a tag per category, main
+  first.
+- **Browse** hides the tags entirely inside a category, since they'd repeat
+  what the heading already says.
+
+Filtering is handled server-side, so ticking `animals` also surfaces jokes
+whose *secondary* category is animals.
 
 ## Widget script
 

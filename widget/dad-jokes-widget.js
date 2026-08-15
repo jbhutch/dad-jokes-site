@@ -36,7 +36,9 @@ function createWidget(joke, family) {
   const padding = family === "small" ? 12 : 16;
   widget.setPadding(padding, padding, padding, padding);
 
-  const categoryText = widget.addText(categoryLabel(joke.category).toUpperCase());
+  // Jokes can be in several categories; the first is the main one and the
+  // widget has room for exactly one.
+  const categoryText = widget.addText(categoryLabel(joke.categories[0]).toUpperCase());
   categoryText.font = Font.boldSystemFont(10);
   categoryText.textColor = new Color("#f2b705");
 

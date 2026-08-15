@@ -47,6 +47,7 @@
 [data-category="work"] { --cat: #4a7fd4; }
 [data-category="kids_family"] { --cat: #d4649b; }
 [data-category="classics"] { --cat: #9b7ac9; }
+[data-category="sports"] { --cat: #4e9f3d; }
 
 * {
   box-sizing: border-box;
@@ -271,6 +272,14 @@ main {
   background: var(--cat);
   border-bottom: var(--border);
   border-radius: 11px 11px 0 0;
+}
+
+/* A cross-listed joke shows a tag per category in the detail view, main
+   first. Wraps rather than shrinking the tags on a narrow card. */
+.cat-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
 .cat-tag {

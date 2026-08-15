@@ -9,19 +9,34 @@ function buildCategoryTag(slug) {
   return tag;
 }
 
+// A joke's first category is its main one. It colours the card and stands in
+// for the rest wherever there's only room to show one.
+const mainCategory = (joke) => joke.categories[0];
+
+// One tag per category, main first. Used in the detail view, where there's
+// room to say a joke is both a pun and an animal joke.
+function buildCategoryTags(joke) {
+  const wrap = document.createElement("div");
+  wrap.className = "cat-tags";
+  for (const slug of joke.categories) wrap.appendChild(buildCategoryTag(slug));
+  return wrap;
+}
+
 // Grid card. /jokes only returns id, category and the assembled `joke` string,
 // so there's no setup/punchline to hold back here -- the reveal lives in the
 // detail view, which fetches the full joke by id.
 export function buildJokeCard(joke, { onClick } = {}) {
   const card = document.createElement(onClick ? "button" : "div");
   card.className = "joke-card";
-  card.dataset.category = joke.category;
+  card.dataset.category = mainCategory(joke);
   if (onClick) {
     card.type = "button";
     card.addEventListener("click", () => onClick(joke));
   }
 
-  card.appendChild(buildCategoryTag(joke.category));
+  // Main category only: a 240px card with three tags on it gets busy, and the
+  // full list is one click away in the detail view.
+  card.appendChild(buildCategoryTag(mainCategory(joke)));
 
   const text = document.createElement("p");
   text.className = "joke-card-text";
@@ -38,9 +53,9 @@ export function buildJokeCard(joke, { onClick } = {}) {
 export function buildJokeDetail(joke) {
   const wrap = document.createElement("div");
   wrap.className = "joke-detail";
-  wrap.dataset.category = joke.category;
+  wrap.dataset.category = mainCategory(joke);
 
-  wrap.appendChild(buildCategoryTag(joke.category));
+  wrap.appendChild(buildCategoryTags(joke));
 
   // `setup` is null for one-liners, which have nothing to build up to -- show
   // the whole thing and skip the reveal rather than hiding the only line.
