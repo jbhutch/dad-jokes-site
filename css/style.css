@@ -47,11 +47,12 @@
 [data-category="work"] { --cat: #4a7fd4; }
 [data-category="kids_family"] { --cat: #d4649b; }
 [data-category="classics"] { --cat: #9b7ac9; }
-[data-category="sports"] { --cat: #4e9f3d; }
+[data-category="sports"] { --cat: #7fa428; }
 [data-category="nature"] { --cat: #3fb862; }
 [data-category="science_tech"] { --cat: #3aa8c4; }
 [data-category="marriage"] { --cat: #8b8fe8; }
 [data-category="music_arts"] { --cat: #c86fc0; }
+[data-category="math"] { --cat: #c67b7b; }
 [data-category="questionable"] { --cat: #c4855a; }
 
 * {
