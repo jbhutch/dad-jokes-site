@@ -54,6 +54,7 @@
 [data-category="music_arts"] { --cat: #c86fc0; }
 [data-category="math"] { --cat: #c67b7b; }
 [data-category="questionable"] { --cat: #c4855a; }
+[data-category="holidays"] { --cat: #93b7e0; }
 
 * {
   box-sizing: border-box;
